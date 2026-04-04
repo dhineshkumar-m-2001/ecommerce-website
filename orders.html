@@ -1,0 +1,78 @@
+{% extends 'store/base.html' %}
+{% block title %}My Orders — LUXE{% endblock %}
+
+{% block extra_css %}
+<style>
+  .orders-page { padding: 3rem 0; }
+  .order-card {
+    background: var(--white);
+    border-radius: 14px;
+    padding: 1.5rem 2rem;
+    box-shadow: var(--card-shadow);
+    margin-bottom: 1rem;
+    display: grid;
+    grid-template-columns: auto 1fr auto auto;
+    align-items: center;
+    gap: 2rem;
+    transition: box-shadow 0.2s;
+  }
+  .order-card:hover { box-shadow: var(--hover-shadow); }
+  .order-id { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 700; }
+  .order-date { font-size: 0.82rem; color: var(--muted); margin-top: 0.2rem; }
+  .order-items { font-size: 0.88rem; color: var(--muted); }
+  .order-total { font-weight: 700; font-size: 1.1rem; color: var(--gold); }
+  .status-badge {
+    display: inline-block;
+    padding: 0.3rem 0.9rem;
+    border-radius: 50px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .status-pending   { background: #fff8e1; color: #f59f00; }
+  .status-processing{ background: #e3f2fd; color: #1976d2; }
+  .status-shipped   { background: #e8f5e9; color: #388e3c; }
+  .status-delivered { background: #e8f5e9; color: #2e7d32; }
+  .status-cancelled { background: #ffebee; color: #c62828; }
+  .empty-state { text-align: center; padding: 5rem 0; color: var(--muted); }
+  .empty-state .icon { font-size: 5rem; margin-bottom: 1rem; }
+  @media(max-width:768px){ .order-card { grid-template-columns: 1fr 1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container orders-page">
+  <h1 style="font-family:'Playfair Display',serif;font-size:2rem;margin-bottom:0.5rem;">My Orders</h1>
+  <p style="color:var(--muted);margin-bottom:2rem;">{{ orders|length }} order{{ orders|length|pluralize }}</p>
+
+  {% if orders %}
+    {% for order in orders %}
+    <div class="order-card">
+      <div>
+        <div class="order-id">Order #{{ order.id }}</div>
+        <div class="order-date">{{ order.created_at|date:"M d, Y" }}</div>
+      </div>
+      <div class="order-items">
+        {{ order.items.count }} item{{ order.items.count|pluralize }}
+        — {{ order.shipping_city }}
+      </div>
+      <div>
+        <span class="status-badge status-{{ order.status }}">{{ order.get_status_display }}</span>
+      </div>
+      <div style="text-align:right;">
+        <div class="order-total">${{ order.total_amount }}</div>
+        <a href="{% url 'order_detail' order.id %}" class="btn btn-outline btn-sm" style="margin-top:0.5rem;">View Details</a>
+      </div>
+    </div>
+    {% endfor %}
+  {% else %}
+  <div class="empty-state">
+    <div class="icon">📦</div>
+    <h2 style="font-family:'Playfair Display',serif;">No orders yet</h2>
+    <p>Start shopping to place your first order!</p>
+    <a href="{% url 'product_list' %}" class="btn btn-gold" style="margin-top:1.5rem;">Browse Products</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}LUXE — Premium Shopping{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink: #0d0d0d;
+      --cream: #faf8f5;
+      --gold: #c9973a;
+      --gold-light: #f0d898;
+      --muted: #6b6560;
+      --border: #e8e3dc;
+      --white: #ffffff;
+      --danger: #c0392b;
+      --success: #27ae60;
+      --card-shadow: 0 4px 24px rgba(0,0,0,0.07);
+      --hover-shadow: 0 12px 40px rgba(0,0,0,0.14);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; }
+
+    /* ── Navbar ─────────────────────────────────────────────────── */
+    .navbar {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 999;
+      padding: 0 2rem;
+    }
+
+    .navbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      height: 72px;
+      gap: 2rem;
+    }
+
+    .brand {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.8rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      flex-shrink: 0;
+    }
+
+    .brand span { color: var(--gold); }
+
+    .nav-search {
+      flex: 1;
+      max-width: 480px;
+      position: relative;
+    }
+
+    .nav-search input {
+      width: 100%;
+      padding: 0.6rem 1rem 0.6rem 2.8rem;
+      border: 1.5px solid var(--border);
+      border-radius: 50px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      background: var(--cream);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .nav-search input:focus { border-color: var(--gold); }
+
+    .nav-search i {
+      position: absolute;
+      left: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      margin-left: auto;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.5rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--muted);
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .nav-link:hover { color: var(--ink); background: var(--cream); }
+
+    .cart-link {
+      position: relative;
+      background: var(--ink);
+      color: var(--white) !important;
+      border-radius: 8px;
+      padding: 0.5rem 1rem;
+    }
+
+    .cart-link:hover { background: #333 !important; }
+
+    .cart-badge {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      background: var(--gold);
+      color: var(--white);
+      font-size: 0.65rem;
+      font-weight: 700;
+      min-width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ── Toast ──────────────────────────────────────────────────── */
+    .toast-container {
+      position: fixed;
+      top: 90px;
+      right: 1.5rem;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .toast {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--gold);
+      border-radius: 10px;
+      padding: 0.85rem 1.2rem;
+      box-shadow: var(--hover-shadow);
+      font-size: 0.9rem;
+      max-width: 320px;
+      animation: slideIn 0.3s ease, fadeOut 0.4s ease 3s forwards;
+    }
+
+    .toast.error { border-left-color: var(--danger); }
+    .toast.success { border-left-color: var(--success); }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(20px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes fadeOut {
+      to { opacity: 0; transform: translateX(20px); pointer-events: none; }
+    }
+
+    /* ── Main ───────────────────────────────────────────────────── */
+    main { flex: 1; }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 2rem;
+    }
+
+    /* ── Buttons ────────────────────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.7rem 1.5rem;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--ink);
+      color: var(--white);
+    }
+
+    .btn-primary:hover { background: #333; transform: translateY(-1px); }
+
+    .btn-gold {
+      background: var(--gold);
+      color: var(--white);
+    }
+
+    .btn-gold:hover { background: #b5852e; transform: translateY(-1px); }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--ink);
+      border: 1.5px solid var(--border);
+    }
+
+    .btn-outline:hover { border-color: var(--ink); }
+
+    .btn-sm { padding: 0.45rem 1rem; font-size: 0.82rem; }
+    .btn-lg { padding: 0.9rem 2rem; font-size: 1rem; }
+
+    /* ── Cards ──────────────────────────────────────────────────── */
+    .product-card {
+      background: var(--white);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--card-shadow);
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .product-card:hover { transform: translateY(-6px); box-shadow: var(--hover-shadow); }
+
+    .product-card .badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: var(--danger);
+      color: var(--white);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.2rem 0.6rem;
+      border-radius: 50px;
+      z-index: 2;
+    }
+
+    .product-card .wishlist-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 34px;
+      height: 34px;
+      background: var(--white);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border: none;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      z-index: 2;
+      color: var(--muted);
+      transition: all 0.2s;
+    }
+
+    .product-card .wishlist-btn:hover,
+    .product-card .wishlist-btn.active { color: var(--danger); }
+
+    .product-img-wrap {
+      height: 220px;
+      background: linear-gradient(135deg, #f5f0e8 0%, #ede8df 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .product-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.4s ease;
+    }
+
+    .product-card:hover .product-img-wrap img { transform: scale(1.05); }
+
+    .product-img-placeholder {
+      font-size: 4rem;
+      opacity: 0.4;
+    }
+
+    .product-info { padding: 1.2rem; }
+
+    .product-category {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.4rem;
+    }
+
+    .product-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      line-height: 1.3;
+    }
+
+    .product-stars { color: var(--gold); font-size: 0.75rem; margin-bottom: 0.6rem; }
+    .product-stars span { color: var(--muted); font-size: 0.78rem; }
+
+    .product-price {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 1rem;
+    }
+
+    .price-current {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .price-original {
+      font-size: 0.88rem;
+      color: var(--muted);
+      text-decoration: line-through;
+    }
+
+    /* ── Footer ─────────────────────────────────────────────────── */
+    footer {
+      background: var(--ink);
+      color: rgba(255,255,255,0.7);
+      padding: 3rem 2rem 1.5rem;
+      margin-top: auto;
+    }
+
+    .footer-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.5fr repeat(3, 1fr);
+      gap: 3rem;
+      padding-bottom: 2rem;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .footer-brand {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem;
+      font-weight: 900;
+      color: var(--white);
+      margin-bottom: 0.75rem;
+    }
+
+    .footer-brand span { color: var(--gold); }
+
+    .footer-col h4 {
+      color: var(--white);
+      font-size: 0.85rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; }
+    .footer-col ul li a { font-size: 0.88rem; transition: color 0.2s; }
+    .footer-col ul li a:hover { color: var(--gold); }
+
+    .footer-bottom {
+      max-width: 1280px;
+      margin: 1.5rem auto 0;
+      text-align: center;
+      font-size: 0.82rem;
+    }
+
+    /* ── Utilities ──────────────────────────────────────────────── */
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+    .section { padding: 4rem 0; }
+    .section-title { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 900; margin-bottom: 0.5rem; }
+    .section-subtitle { color: var(--muted); margin-bottom: 2.5rem; }
+    .text-gold { color: var(--gold); }
+    .text-muted { color: var(--muted); }
+    .mt-1 { margin-top: 0.5rem; }
+    .mt-2 { margin-top: 1rem; }
+    .mt-3 { margin-top: 1.5rem; }
+    .mb-1 { margin-bottom: 0.5rem; }
+    .mb-2 { margin-bottom: 1rem; }
+    .mb-3 { margin-bottom: 1.5rem; }
+
+    /* ── Form Fields ────────────────────────────────────────────── */
+    .form-group { margin-bottom: 1.2rem; }
+    .form-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .form-control {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      background: var(--white);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .form-control:focus { border-color: var(--gold); }
+
+    @media (max-width: 1024px) {
+      .grid-4 { grid-template-columns: repeat(3, 1fr); }
+      .footer-inner { grid-template-columns: 1fr 1fr; gap: 2rem; }
+    }
+
+    @media (max-width: 768px) {
+      .grid-4, .grid-3 { grid-template-columns: repeat(2, 1fr); }
+      .nav-search { display: none; }
+      .navbar-inner { gap: 1rem; }
+      .footer-inner { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 480px) {
+      .grid-4, .grid-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar">
+  <div class="navbar-inner">
+    <a href="{% url 'home' %}" class="brand">LUX<span>E</span></a>
+
+    <form class="nav-search" action="{% url 'product_list' %}" method="get">
+      <i class="fas fa-search"></i>
+      <input type="text" name="search" placeholder="Search products…" value="{{ request.GET.search }}">
+    </form>
+
+    <div class="nav-links">
+      <a href="{% url 'product_list' %}" class="nav-link"><i class="fas fa-store"></i> Shop</a>
+
+      {% if user.is_authenticated %}
+        <a href="{% url 'profile' %}" class="nav-link"><i class="fas fa-user"></i> {{ user.username }}</a>
+        <a href="{% url 'order_list' %}" class="nav-link"><i class="fas fa-box"></i> Orders</a>
+        <a href="{% url 'logout' %}" class="nav-link"><i class="fas fa-sign-out-alt"></i></a>
+      {% else %}
+        <a href="{% url 'login' %}" class="nav-link"><i class="fas fa-sign-in-alt"></i> Login</a>
+        <a href="{% url 'register' %}" class="nav-link"><i class="fas fa-user-plus"></i> Register</a>
+      {% endif %}
+
+      <a href="{% url 'cart' %}" class="nav-link cart-link">
+        <i class="fas fa-shopping-bag"></i> Cart
+        {% if cart_count > 0 %}<span class="cart-badge" id="cart-badge">{{ cart_count }}</span>{% endif %}
+      </a>
+    </div>
+  </div>
+</nav>
+
+<!-- Toast messages -->
+<div class="toast-container" id="toast-container">
+  {% for message in messages %}
+    <div class="toast {% if message.tags %}{{ message.tags }}{% endif %}">
+      {{ message }}
+    </div>
+  {% endfor %}
+</div>
+
+<main>
+  {% block content %}{% endblock %}
+</main>
+
+<!-- Footer -->
+<footer>
+  <div class="footer-inner">
+    <div>
+      <div class="footer-brand">LUX<span>E</span></div>
+      <p style="font-size:0.88rem;line-height:1.7;">Premium shopping, curated for you.<br>Quality products delivered fast.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Shop</h4>
+      <ul>
+        <li><a href="{% url 'product_list' %}">All Products</a></li>
+        <li><a href="{% url 'product_list' %}?sort=newest">New Arrivals</a></li>
+        <li><a href="{% url 'product_list' %}?category=electronics">Electronics</a></li>
+        <li><a href="{% url 'product_list' %}?category=clothing">Clothing</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Account</h4>
+      <ul>
+        <li><a href="{% url 'profile' %}">My Profile</a></li>
+        <li><a href="{% url 'order_list' %}">Orders</a></li>
+        <li><a href="{% url 'cart' %}">Cart</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Support</h4>
+      <ul>
+        <li><a href="#">Help Center</a></li>
+        <li><a href="#">Returns</a></li>
+        <li><a href="#">Contact Us</a></li>
+        <li><a href="#">Privacy Policy</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 LUXE Commerce. Built with Django, Python & ❤️</p>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script>
+  // Auto-remove toasts
+  setTimeout(() => $('.toast').fadeOut(400, function(){ $(this).remove(); }), 3500);
+
+  // CSRF helper for AJAX
+  function getCookie(name) {
+    let value = '; ' + document.cookie;
+    let parts = value.split('; ' + name + '=');
+    if (parts.length === 2) return parts.pop().split(';').shift();
+  }
+
+  $.ajaxSetup({ headers: { 'X-CSRFToken': getCookie('csrftoken'), 'X-Requested-With': 'XMLHttpRequest' } });
+
+  // Update cart badge
+  function updateCartBadge(count) {
+    let badge = $('#cart-badge');
+    if (count > 0) {
+      if (badge.length) badge.text(count);
+      else $('.cart-link').append(`<span class="cart-badge" id="cart-badge">${count}</span>`);
+    } else {
+      badge.remove();
+    }
+  }
+
+  // Add to cart via AJAX
+  $(document).on('submit', '.add-to-cart-form', function(e) {
+    e.preventDefault();
+    let form = $(this);
+    $.post(form.attr('action'), form.serialize(), function(res) {
+      if (res.success) {
+        updateCartBadge(res.count);
+        showToast(res.message, 'success');
+      }
+    });
+  });
+
+  // Wishlist toggle
+  $(document).on('click', '.wishlist-btn', function(e) {
+    e.preventDefault();
+    let btn = $(this);
+    let url = btn.data('url');
+    $.post(url, {}, function(res) {
+      if (res.in_wishlist) {
+        btn.addClass('active').find('i').removeClass('far').addClass('fas');
+      } else {
+        btn.removeClass('active').find('i').removeClass('fas').addClass('far');
+      }
+    });
+  });
+
+  function showToast(msg, type='') {
+    let toast = $(`<div class="toast ${type}">${msg}</div>`);
+    $('#toast-container').append(toast);
+    setTimeout(() => toast.fadeOut(400, function(){ $(this).remove(); }), 3500);
+  }
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

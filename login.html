@@ -1,0 +1,45 @@
+{% extends 'store/base.html' %}
+{% block title %}Login — LUXE{% endblock %}
+
+{% block extra_css %}
+<style>
+  .auth-wrap { min-height: calc(100vh - 200px); display: flex; align-items: center; justify-content: center; padding: 3rem 1rem; }
+  .auth-card { background: var(--white); border-radius: 20px; padding: 3rem; width: 100%; max-width: 440px; box-shadow: var(--hover-shadow); }
+  .auth-logo { text-align: center; margin-bottom: 2rem; }
+  .auth-logo .brand { font-family: 'Playfair Display', serif; font-size: 2.5rem; font-weight: 900; }
+  .auth-logo .brand span { color: var(--gold); }
+  .auth-title { font-family: 'Playfair Display', serif; font-size: 1.6rem; text-align: center; margin-bottom: 0.4rem; }
+  .auth-sub { text-align: center; color: var(--muted); font-size: 0.9rem; margin-bottom: 2rem; }
+  .auth-footer { text-align: center; margin-top: 1.5rem; font-size: 0.88rem; color: var(--muted); }
+  .auth-footer a { color: var(--gold); font-weight: 600; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-logo"><div class="brand">LUX<span>E</span></div></div>
+    <h2 class="auth-title">Welcome Back</h2>
+    <p class="auth-sub">Sign in to your account</p>
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" name="username" class="form-control" placeholder="Enter username" required autofocus>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" name="password" class="form-control" placeholder="Enter password" required>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;padding:0.9rem;font-size:1rem;margin-top:0.5rem;">
+        Sign In <i class="fas fa-arrow-right"></i>
+      </button>
+    </form>
+
+    <div class="auth-footer">
+      Don't have an account? <a href="{% url 'register' %}">Create one</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,411 @@
+{% extends 'store/base.html' %}
+{% block title %}{{ product.name }} — LUXE{% endblock %}
+
+{% block extra_css %}
+<style>
+  .product-detail {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    padding: 3rem 0;
+  }
+
+  .product-gallery {
+    background: linear-gradient(135deg, #f5f0e8 0%, #ede8df 100%);
+    border-radius: 20px;
+    height: 480px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .product-gallery img { width: 100%; height: 100%; object-fit: cover; border-radius: 20px; }
+  .product-gallery .placeholder { font-size: 8rem; opacity: 0.35; }
+
+  .product-gallery .discount-tag {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    background: var(--danger);
+    color: white;
+    padding: 0.3rem 0.8rem;
+    border-radius: 50px;
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+
+  .breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 1rem;
+  }
+
+  .breadcrumb a:hover { color: var(--gold); }
+
+  .detail-category {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.6rem;
+  }
+
+  .detail-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem;
+    font-weight: 900;
+    line-height: 1.2;
+    margin-bottom: 1rem;
+  }
+
+  .detail-stars {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1.2rem;
+  }
+
+  .stars { color: var(--gold); font-size: 1rem; }
+  .rating-text { color: var(--muted); font-size: 0.88rem; }
+
+  .detail-price {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .detail-price-current {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem;
+    font-weight: 900;
+    color: var(--ink);
+  }
+
+  .detail-price-original {
+    font-size: 1.2rem;
+    color: var(--muted);
+    text-decoration: line-through;
+  }
+
+  .detail-description {
+    color: var(--muted);
+    line-height: 1.8;
+    margin-bottom: 2rem;
+    font-size: 0.95rem;
+  }
+
+  .qty-selector {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .qty-selector label { font-size: 0.85rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+
+  .qty-input-wrap {
+    display: flex;
+    align-items: center;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .qty-btn {
+    width: 38px;
+    height: 38px;
+    background: var(--cream);
+    border: none;
+    cursor: pointer;
+    font-size: 1.1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+  }
+
+  .qty-btn:hover { background: var(--border); }
+
+  #qty-value {
+    width: 50px;
+    text-align: center;
+    border: none;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    outline: none;
+    background: var(--white);
+  }
+
+  .add-actions { display: flex; gap: 1rem; }
+
+  .stock-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    margin-bottom: 1.2rem;
+  }
+
+  .stock-badge.in-stock { color: var(--success); }
+  .stock-badge.out { color: var(--danger); }
+
+  .feature-list {
+    list-style: none;
+    margin-top: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .feature-list li {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+
+  .feature-list li i { color: var(--success); }
+
+  /* Reviews */
+  .reviews-section { padding: 3rem 0; border-top: 1px solid var(--border); }
+  .review-card {
+    background: var(--white);
+    border-radius: 12px;
+    padding: 1.3rem;
+    margin-bottom: 1rem;
+    box-shadow: var(--card-shadow);
+  }
+
+  .review-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem; }
+  .reviewer-name { font-weight: 600; font-size: 0.95rem; }
+  .review-date { font-size: 0.8rem; color: var(--muted); }
+  .review-stars { color: var(--gold); font-size: 0.85rem; margin-bottom: 0.5rem; }
+  .review-comment { font-size: 0.9rem; color: var(--muted); line-height: 1.6; }
+
+  .review-form {
+    background: var(--white);
+    border-radius: 16px;
+    padding: 2rem;
+    box-shadow: var(--card-shadow);
+    margin-top: 2rem;
+  }
+
+  .star-picker { display: flex; gap: 0.3rem; margin-bottom: 1rem; }
+  .star-picker input { display: none; }
+  .star-picker label { font-size: 1.8rem; cursor: pointer; color: var(--border); transition: color 0.1s; }
+  .star-picker input:checked ~ label,
+  .star-picker label:hover,
+  .star-picker label:hover ~ label { color: var(--gold); }
+
+  /* Related */
+  .related-section { padding: 3rem 0; border-top: 1px solid var(--border); }
+
+  @media (max-width: 900px) {
+    .product-detail { grid-template-columns: 1fr; gap: 2rem; }
+    .product-gallery { height: 320px; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+
+  <!-- Breadcrumb -->
+  <div class="breadcrumb" style="padding-top:2rem;">
+    <a href="{% url 'home' %}">Home</a> /
+    <a href="{% url 'product_list' %}?category={{ product.category.slug }}">{{ product.category.name }}</a> /
+    <span>{{ product.name }}</span>
+  </div>
+
+  <!-- Product Detail -->
+  <div class="product-detail">
+    <!-- Gallery -->
+    <div class="product-gallery">
+      {% if product.discount_percent %}
+        <span class="discount-tag">-{{ product.discount_percent }}% OFF</span>
+      {% endif %}
+      {% if product.image %}
+        <img src="{{ product.image.url }}" alt="{{ product.name }}">
+      {% else %}
+        <div class="placeholder">{{ product.category.icon }}</div>
+      {% endif %}
+    </div>
+
+    <!-- Info -->
+    <div>
+      <div class="detail-category">{{ product.category.icon }} {{ product.category.name }}</div>
+      <h1 class="detail-title">{{ product.name }}</h1>
+
+      <div class="detail-stars">
+        <div class="stars">
+          {% for i in "12345" %}{% if forloop.counter <= product.rating %}★{% else %}☆{% endif %}{% endfor %}
+        </div>
+        <span class="rating-text">{{ product.rating }} ({{ product.review_count }} reviews)</span>
+      </div>
+
+      <div class="detail-price">
+        <span class="detail-price-current">${{ product.price }}</span>
+        {% if product.original_price %}
+          <span class="detail-price-original">${{ product.original_price }}</span>
+        {% endif %}
+      </div>
+
+      <p class="detail-description">{{ product.description }}</p>
+
+      {% if product.stock > 0 %}
+        <div class="stock-badge in-stock"><i class="fas fa-check-circle"></i> In Stock ({{ product.stock }} available)</div>
+      {% else %}
+        <div class="stock-badge out"><i class="fas fa-times-circle"></i> Out of Stock</div>
+      {% endif %}
+
+      {% if product.stock > 0 %}
+      <form class="add-to-cart-form" action="{% url 'add_to_cart' product.id %}" method="post">
+        {% csrf_token %}
+        <div class="qty-selector">
+          <label>Qty:</label>
+          <div class="qty-input-wrap">
+            <button type="button" class="qty-btn" id="qty-minus">−</button>
+            <input type="number" name="quantity" id="qty-value" value="1" min="1" max="{{ product.stock }}">
+            <button type="button" class="qty-btn" id="qty-plus">+</button>
+          </div>
+        </div>
+        <div class="add-actions">
+          <button type="submit" class="btn btn-primary btn-lg" style="flex:1">
+            <i class="fas fa-shopping-bag"></i> Add to Cart
+          </button>
+          {% if user.is_authenticated %}
+          <button type="button" class="btn btn-outline wishlist-btn {% if in_wishlist %}active{% endif %}"
+                  data-url="{% url 'toggle_wishlist' product.id %}"
+                  style="width:52px; padding:0;">
+            <i class="{% if in_wishlist %}fas{% else %}far{% endif %} fa-heart"></i>
+          </button>
+          {% endif %}
+        </div>
+      </form>
+      {% endif %}
+
+      <ul class="feature-list">
+        <li><i class="fas fa-truck"></i> Free shipping on orders over $50</li>
+        <li><i class="fas fa-undo"></i> 30-day hassle-free returns</li>
+        <li><i class="fas fa-shield-alt"></i> 1-year warranty included</li>
+        <li><i class="fas fa-lock"></i> Secure checkout</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Reviews -->
+  <div class="reviews-section">
+    <h2 class="section-title">Customer Reviews</h2>
+    <p class="section-subtitle mb-3">{{ reviews|length }} review{{ reviews|length|pluralize }}</p>
+
+    {% for review in reviews %}
+    <div class="review-card">
+      <div class="review-header">
+        <span class="reviewer-name">{{ review.user.username }}</span>
+        <span class="review-date">{{ review.created_at|date:"M d, Y" }}</span>
+      </div>
+      <div class="review-stars">
+        {% for i in "12345" %}{% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}{% endfor %}
+      </div>
+      <p class="review-comment">{{ review.comment }}</p>
+    </div>
+    {% empty %}
+    <p style="color:var(--muted);">No reviews yet. Be the first to review this product!</p>
+    {% endfor %}
+
+    {% if user.is_authenticated %}
+    <div class="review-form">
+      <h3 style="font-family:'Playfair Display',serif;margin-bottom:1.2rem;">Write a Review</h3>
+      <form method="post" action="{% url 'add_review' product.id %}">
+        {% csrf_token %}
+        <div class="form-group">
+          <label>Your Rating</label>
+          <div class="star-picker">
+            {% for i in "54321" %}
+            <input type="radio" name="rating" id="star{{ i }}" value="{{ i }}" {% if forloop.first %}checked{% endif %}>
+            <label for="star{{ i }}">★</label>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Your Review</label>
+          <textarea name="comment" class="form-control" rows="4" placeholder="Share your experience…" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-gold">Submit Review</button>
+      </form>
+    </div>
+    {% else %}
+    <p class="mt-2" style="color:var(--muted);">
+      <a href="{% url 'login' %}" style="color:var(--gold);">Log in</a> to write a review.
+    </p>
+    {% endif %}
+  </div>
+
+  <!-- Related Products -->
+  {% if related %}
+  <div class="related-section">
+    <h2 class="section-title">You May Also Like</h2>
+    <p class="section-subtitle mb-3">More from {{ product.category.name }}</p>
+
+    <div class="grid-4">
+      {% for p in related %}
+      <div class="product-card">
+        <a href="{% url 'product_detail' p.slug %}">
+          <div class="product-img-wrap">
+            {% if p.image %}
+              <img src="{{ p.image.url }}" alt="{{ p.name }}">
+            {% else %}
+              <div class="product-img-placeholder">{{ p.category.icon }}</div>
+            {% endif %}
+          </div>
+        </a>
+        <div class="product-info">
+          <a href="{% url 'product_detail' p.slug %}"><h3 class="product-name">{{ p.name }}</h3></a>
+          <div class="product-price">
+            <span class="price-current">${{ p.price }}</span>
+          </div>
+          <form class="add-to-cart-form" action="{% url 'add_to_cart' p.id %}" method="post">
+            {% csrf_token %}
+            <input type="hidden" name="quantity" value="1">
+            <button type="submit" class="btn btn-outline btn-sm" style="width:100%">Add to Cart</button>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Quantity picker
+  $('#qty-plus').click(function() {
+    let max = {{ product.stock }};
+    let v = parseInt($('#qty-value').val());
+    if (v < max) $('#qty-value').val(v + 1);
+  });
+  $('#qty-minus').click(function() {
+    let v = parseInt($('#qty-value').val());
+    if (v > 1) $('#qty-value').val(v - 1);
+  });
+
+  // Star picker reverse trick
+  $('.star-picker label').hover(
+    function() { $(this).prevAll('label').addBack().css('color', 'var(--gold)'); },
+    function() { $('.star-picker label').css('color', ''); }
+  );
+</script>
+{% endblock %}

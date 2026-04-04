@@ -1,0 +1,86 @@
+{% extends 'store/base.html' %}
+{% block title %}Order #{{ order.id }} — LUXE{% endblock %}
+
+{% block extra_css %}
+<style>
+  .order-detail-page { padding: 3rem 0; }
+  .detail-layout { display: grid; grid-template-columns: 1fr 340px; gap: 2rem; }
+  .detail-card { background: var(--white); border-radius: 16px; padding: 2rem; box-shadow: var(--card-shadow); margin-bottom: 1.5rem; }
+  .detail-card h3 { font-family: 'Playfair Display', serif; font-size: 1.15rem; margin-bottom: 1.2rem; padding-bottom: 0.8rem; border-bottom: 1px solid var(--border); }
+  .order-item-row { display: flex; justify-content: space-between; align-items: center; padding: 0.8rem 0; border-bottom: 1px solid var(--border); }
+  .order-item-row:last-child { border-bottom: none; }
+  .item-name { font-weight: 600; font-size: 0.9rem; }
+  .item-qty { font-size: 0.8rem; color: var(--muted); }
+  .item-price { font-weight: 700; }
+  .info-row { display: flex; justify-content: space-between; padding: 0.5rem 0; font-size: 0.9rem; border-bottom: 1px solid var(--border); }
+  .info-row:last-child { border-bottom: none; }
+  .info-label { color: var(--muted); }
+  .status-badge { display: inline-block; padding: 0.3rem 0.9rem; border-radius: 50px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+  .status-pending   { background: #fff8e1; color: #f59f00; }
+  .status-processing{ background: #e3f2fd; color: #1976d2; }
+  .status-shipped   { background: #e8f5e9; color: #388e3c; }
+  .status-delivered { background: #e8f5e9; color: #2e7d32; }
+  .status-cancelled { background: #ffebee; color: #c62828; }
+  .success-banner { background: linear-gradient(135deg,#e8f5e9,#f1f8e9); border: 1px solid #a5d6a7; border-radius: 14px; padding: 1.5rem 2rem; margin-bottom: 2rem; display: flex; align-items: center; gap: 1rem; }
+  @media(max-width:900px){ .detail-layout { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container order-detail-page">
+  <div class="success-banner">
+    <span style="font-size:2rem;">🎉</span>
+    <div>
+      <strong style="font-size:1.05rem;">Order Confirmed!</strong>
+      <p style="font-size:0.88rem;color:var(--muted);margin-top:0.2rem;">Thank you for your purchase. Your order #{{ order.id }} has been placed.</p>
+    </div>
+  </div>
+
+  <div class="detail-layout">
+    <div>
+      <div class="detail-card">
+        <h3>📦 Order Items</h3>
+        {% for item in order.items.all %}
+        <div class="order-item-row">
+          <div>
+            <div class="item-name">{{ item.product_name }}</div>
+            <div class="item-qty">Qty: {{ item.quantity }} × ${{ item.price }}</div>
+          </div>
+          <div class="item-price">${{ item.subtotal }}</div>
+        </div>
+        {% endfor %}
+        <div style="display:flex;justify-content:space-between;padding-top:1rem;font-size:1.1rem;font-weight:700;">
+          <span>Total</span>
+          <span style="color:var(--gold)">${{ order.total_amount }}</span>
+        </div>
+      </div>
+
+      <div class="detail-card">
+        <h3>🚚 Shipping Address</h3>
+        <p style="font-size:0.95rem;line-height:1.8;color:var(--muted);">
+          <strong style="color:var(--ink);">{{ order.shipping_name }}</strong><br>
+          {{ order.shipping_address }}<br>
+          {{ order.shipping_city }}, {{ order.shipping_zip }}<br>
+          {{ order.shipping_email }}
+        </p>
+      </div>
+    </div>
+
+    <div>
+      <div class="detail-card">
+        <h3>ℹ️ Order Info</h3>
+        <div class="info-row"><span class="info-label">Order ID</span><strong>#{{ order.id }}</strong></div>
+        <div class="info-row"><span class="info-label">Date</span><span>{{ order.created_at|date:"M d, Y" }}</span></div>
+        <div class="info-row"><span class="info-label">Status</span><span class="status-badge status-{{ order.status }}">{{ order.get_status_display }}</span></div>
+        <div class="info-row"><span class="info-label">Payment</span><span>Credit Card</span></div>
+        <div class="info-row"><span class="info-label">Shipping</span><span style="color:var(--success)">Free</span></div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:0.75rem;">
+        <a href="{% url 'order_list' %}" class="btn btn-outline" style="text-align:center;">← All Orders</a>
+        <a href="{% url 'product_list' %}" class="btn btn-gold" style="text-align:center;">Continue Shopping</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

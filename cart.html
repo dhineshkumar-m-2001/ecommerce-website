@@ -1,0 +1,331 @@
+{% extends 'store/base.html' %}
+{% block title %}Cart — LUXE{% endblock %}
+
+{% block extra_css %}
+<style>
+  .cart-layout {
+    display: grid;
+    grid-template-columns: 1fr 360px;
+    gap: 2rem;
+    padding: 3rem 0;
+  }
+
+  .cart-header {
+    display: grid;
+    grid-template-columns: 3fr 1fr 1fr 1fr 40px;
+    gap: 1rem;
+    padding: 0.75rem 1.5rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-bottom: 2px solid var(--border);
+    margin-bottom: 1rem;
+  }
+
+  .cart-item {
+    display: grid;
+    grid-template-columns: 3fr 1fr 1fr 1fr 40px;
+    gap: 1rem;
+    align-items: center;
+    background: var(--white);
+    border-radius: 12px;
+    padding: 1.2rem 1.5rem;
+    margin-bottom: 0.75rem;
+    box-shadow: var(--card-shadow);
+    transition: box-shadow 0.2s;
+  }
+
+  .cart-item:hover { box-shadow: var(--hover-shadow); }
+
+  .cart-item-info {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+  }
+
+  .cart-item-thumb {
+    width: 70px;
+    height: 70px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #f5f0e8, #ede8df);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+
+  .cart-item-thumb img { width: 100%; height: 100%; object-fit: cover; border-radius: 10px; }
+
+  .cart-item-name {
+    font-weight: 600;
+    font-size: 0.95rem;
+    line-height: 1.3;
+    margin-bottom: 0.2rem;
+  }
+
+  .cart-item-cat { font-size: 0.78rem; color: var(--muted); }
+
+  .qty-control {
+    display: flex;
+    align-items: center;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    width: fit-content;
+  }
+
+  .qty-control button {
+    width: 30px;
+    height: 30px;
+    border: none;
+    background: var(--cream);
+    cursor: pointer;
+    font-size: 1rem;
+    transition: background 0.2s;
+  }
+
+  .qty-control button:hover { background: var(--border); }
+
+  .qty-control input {
+    width: 40px;
+    text-align: center;
+    border: none;
+    font-size: 0.9rem;
+    font-family: inherit;
+    font-weight: 600;
+  }
+
+  .item-price { font-weight: 700; font-size: 1rem; }
+  .item-subtotal { font-weight: 700; color: var(--gold); font-size: 1rem; }
+
+  .remove-btn {
+    width: 32px;
+    height: 32px;
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    border-radius: 6px;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .remove-btn:hover { background: #fdecea; color: var(--danger); }
+
+  .cart-summary {
+    background: var(--white);
+    border-radius: 16px;
+    padding: 2rem;
+    box-shadow: var(--card-shadow);
+    height: fit-content;
+    position: sticky;
+    top: 90px;
+  }
+
+  .cart-summary h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.9rem;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--border);
+    color: var(--muted);
+  }
+
+  .summary-row.total {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--ink);
+    border-bottom: none;
+    padding-top: 1rem;
+  }
+
+  .summary-row.total span:last-child { color: var(--gold); }
+
+  .empty-cart {
+    text-align: center;
+    padding: 5rem 0;
+    color: var(--muted);
+  }
+
+  .empty-cart .icon { font-size: 5rem; margin-bottom: 1rem; }
+
+  @media (max-width: 900px) {
+    .cart-layout { grid-template-columns: 1fr; }
+    .cart-header { display: none; }
+    .cart-item { grid-template-columns: 1fr; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+  <h1 style="font-family:'Playfair Display',serif;font-size:2rem;padding:2rem 0 0;">
+    Shopping Cart
+    {% if cart.items.count > 0 %}
+      <span style="font-size:1rem;font-weight:400;color:var(--muted);font-family:'DM Sans',sans-serif;">— {{ cart.get_item_count }} item{{ cart.get_item_count|pluralize }}</span>
+    {% endif %}
+  </h1>
+
+  {% if cart.items.all %}
+  <div class="cart-layout">
+    <div>
+      <div class="cart-header">
+        <div>Product</div>
+        <div>Price</div>
+        <div>Quantity</div>
+        <div>Subtotal</div>
+        <div></div>
+      </div>
+
+      {% for item in cart.items.all %}
+      <div class="cart-item" id="cart-item-{{ item.id }}">
+        <div class="cart-item-info">
+          <div class="cart-item-thumb">
+            {% if item.product.image %}
+              <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}">
+            {% else %}
+              {{ item.product.category.icon }}
+            {% endif %}
+          </div>
+          <div>
+            <a href="{% url 'product_detail' item.product.slug %}">
+              <div class="cart-item-name">{{ item.product.name }}</div>
+            </a>
+            <div class="cart-item-cat">{{ item.product.category.name }}</div>
+          </div>
+        </div>
+
+        <div class="item-price">${{ item.product.price }}</div>
+
+        <div>
+          <div class="qty-control">
+            <button class="qty-dec" data-item="{{ item.id }}">−</button>
+            <input type="number" class="qty-input" value="{{ item.quantity }}" min="0" max="{{ item.product.stock }}" data-item="{{ item.id }}">
+            <button class="qty-inc" data-item="{{ item.id }}">+</button>
+          </div>
+        </div>
+
+        <div class="item-subtotal" id="subtotal-{{ item.id }}">${{ item.subtotal }}</div>
+
+        <button class="remove-btn" data-url="{% url 'remove_from_cart' item.id %}" data-item="{{ item.id }}">
+          <i class="fas fa-trash-alt"></i>
+        </button>
+      </div>
+      {% endfor %}
+
+      <div style="margin-top:1.5rem;">
+        <a href="{% url 'product_list' %}" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Continue Shopping</a>
+      </div>
+    </div>
+
+    <!-- Summary -->
+    <div class="cart-summary">
+      <h3>Order Summary</h3>
+
+      <div class="summary-row">
+        <span>Subtotal</span>
+        <span id="cart-total">${{ cart.get_total }}</span>
+      </div>
+      <div class="summary-row">
+        <span>Shipping</span>
+        <span style="color:var(--success);">Free</span>
+      </div>
+      <div class="summary-row">
+        <span>Tax (8%)</span>
+        <span>${{ cart.get_total | floatformat:2 }}</span>
+      </div>
+      <div class="summary-row total">
+        <span>Total</span>
+        <span id="cart-grand-total">${{ cart.get_total }}</span>
+      </div>
+
+      <a href="{% url 'checkout' %}" class="btn btn-gold" style="width:100%;margin-top:1.5rem;font-size:1rem;padding:1rem;">
+        <i class="fas fa-lock"></i> Proceed to Checkout
+      </a>
+
+      <div style="display:flex;align-items:center;justify-content:center;gap:0.5rem;margin-top:1rem;font-size:0.8rem;color:var(--muted);">
+        <i class="fas fa-shield-alt"></i> Secure & encrypted checkout
+      </div>
+
+      <div style="display:flex;justify-content:center;gap:1rem;margin-top:1rem;font-size:1.4rem;color:var(--muted);">
+        <i class="fab fa-cc-visa"></i>
+        <i class="fab fa-cc-mastercard"></i>
+        <i class="fab fa-cc-paypal"></i>
+        <i class="fab fa-cc-stripe"></i>
+      </div>
+    </div>
+  </div>
+
+  {% else %}
+  <div class="empty-cart">
+    <div class="icon">🛒</div>
+    <h2 style="font-family:'Playfair Display',serif;">Your cart is empty</h2>
+    <p style="margin:0.5rem 0 2rem;">Add some items to get started!</p>
+    <a href="{% url 'product_list' %}" class="btn btn-gold btn-lg">Start Shopping</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function updateItem(itemId, quantity) {
+    $.post("{% url 'update_cart' 0 %}".replace('0', itemId), { quantity: quantity }, function(res) {
+      if (res.success) {
+        if (quantity <= 0) {
+          $('#cart-item-' + itemId).fadeOut(300, function(){ $(this).remove(); });
+        } else {
+          $('#subtotal-' + itemId).text('$' + parseFloat(res.subtotal).toFixed(2));
+        }
+        $('#cart-total, #cart-grand-total').text('$' + parseFloat(res.cart_total).toFixed(2));
+        updateCartBadge(res.cart_count);
+      }
+    });
+  }
+
+  $(document).on('click', '.qty-inc', function() {
+    let id = $(this).data('item');
+    let input = $('.qty-input[data-item="' + id + '"]');
+    let val = parseInt(input.val()) + 1;
+    input.val(val);
+    updateItem(id, val);
+  });
+
+  $(document).on('click', '.qty-dec', function() {
+    let id = $(this).data('item');
+    let input = $('.qty-input[data-item="' + id + '"]');
+    let val = Math.max(0, parseInt(input.val()) - 1);
+    input.val(val);
+    updateItem(id, val);
+  });
+
+  $(document).on('change', '.qty-input', function() {
+    let id = $(this).data('item');
+    updateItem(id, parseInt($(this).val()));
+  });
+
+  $(document).on('click', '.remove-btn', function() {
+    let id = $(this).data('item');
+    let url = $(this).data('url');
+    $.post(url, {}, function(res) {
+      if (res.success) {
+        $('#cart-item-' + id).fadeOut(300, function(){ $(this).remove(); });
+        $('#cart-total, #cart-grand-total').text('$' + parseFloat(res.cart_total).toFixed(2));
+        updateCartBadge(res.cart_count);
+      }
+    });
+  });
+</script>
+{% endblock %}

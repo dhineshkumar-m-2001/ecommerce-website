@@ -1,0 +1,357 @@
+{% extends 'store/base.html' %}
+
+{% block title %}LUXE — Premium Shopping Experience{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* ── Hero ─── */
+  .hero {
+    background: var(--ink);
+    color: var(--white);
+    padding: 5rem 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 70% 50%, rgba(201,151,58,0.15) 0%, transparent 60%);
+  }
+
+  .hero-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 4rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero-eyebrow {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1rem;
+  }
+
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    font-weight: 900;
+    line-height: 1.1;
+    margin-bottom: 1.2rem;
+  }
+
+  .hero h1 em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .hero p {
+    font-size: 1.05rem;
+    color: rgba(255,255,255,0.7);
+    line-height: 1.7;
+    margin-bottom: 2rem;
+  }
+
+  .hero-ctas { display: flex; gap: 1rem; flex-wrap: wrap; }
+
+  .hero-visual {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 1rem;
+    height: 380px;
+  }
+
+  .hero-card {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    transition: all 0.3s;
+    cursor: pointer;
+  }
+
+  .hero-card:hover { background: rgba(201,151,58,0.15); transform: scale(1.03); }
+  .hero-card:first-child { grid-row: span 2; font-size: 5rem; }
+
+  /* ── Stats Bar ─── */
+  .stats-bar {
+    background: var(--gold);
+    color: var(--white);
+    padding: 1.2rem 2rem;
+  }
+
+  .stats-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-around;
+  }
+
+  .stat {
+    text-align: center;
+  }
+
+  .stat-number {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    font-weight: 900;
+  }
+
+  .stat-label {
+    font-size: 0.78rem;
+    opacity: 0.85;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  /* ── Categories ─── */
+  .categories-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 1rem;
+  }
+
+  .category-card {
+    background: var(--white);
+    border-radius: 16px;
+    padding: 1.5rem 1rem;
+    text-align: center;
+    box-shadow: var(--card-shadow);
+    transition: all 0.3s;
+    cursor: pointer;
+  }
+
+  .category-card:hover { transform: translateY(-4px); box-shadow: var(--hover-shadow); }
+  .category-card:hover .cat-icon { transform: scale(1.15); }
+
+  .cat-icon {
+    font-size: 2.2rem;
+    margin-bottom: 0.6rem;
+    display: block;
+    transition: transform 0.2s;
+  }
+
+  .cat-name {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  /* ── Banner ─── */
+  .promo-banner {
+    background: linear-gradient(135deg, var(--ink) 0%, #2c2420 100%);
+    border-radius: 20px;
+    padding: 3rem;
+    color: var(--white);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    margin: 0 0 4rem;
+  }
+
+  .promo-banner h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .promo-banner p { color: rgba(255,255,255,0.7); }
+
+  @media (max-width: 1024px) {
+    .categories-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+
+  @media (max-width: 768px) {
+    .hero-inner { grid-template-columns: 1fr; }
+    .hero-visual { display: none; }
+    .categories-grid { grid-template-columns: repeat(3, 1fr); }
+    .promo-banner { flex-direction: column; text-align: center; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-inner">
+    <div>
+      <p class="hero-eyebrow">✦ New Collection 2025</p>
+      <h1>Shop the <em>Finest</em><br>Products Online</h1>
+      <p>Discover curated premium products across electronics, fashion, beauty and more. Fast shipping, easy returns.</p>
+      <div class="hero-ctas">
+        <a href="{% url 'product_list' %}" class="btn btn-gold btn-lg"><i class="fas fa-fire"></i> Shop Now</a>
+        <a href="{% url 'product_list' %}?category=electronics" class="btn btn-outline btn-lg" style="color:#fff;border-color:rgba(255,255,255,0.3);">Explore Deals</a>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-card">⚡</div>
+      <div class="hero-card">👕</div>
+      <div class="hero-card">💄</div>
+    </div>
+  </div>
+</section>
+
+<!-- Stats -->
+<div class="stats-bar">
+  <div class="stats-inner">
+    <div class="stat"><div class="stat-number">50K+</div><div class="stat-label">Happy Customers</div></div>
+    <div class="stat"><div class="stat-number">500+</div><div class="stat-label">Premium Products</div></div>
+    <div class="stat"><div class="stat-number">24/7</div><div class="stat-label">Customer Support</div></div>
+    <div class="stat"><div class="stat-number">Free</div><div class="stat-label">Returns</div></div>
+  </div>
+</div>
+
+<!-- Categories -->
+<section class="section">
+  <div class="container">
+    <h2 class="section-title">Shop by Category</h2>
+    <p class="section-subtitle">Find exactly what you're looking for</p>
+
+    <div class="categories-grid">
+      {% for cat in categories %}
+      <a href="{% url 'product_list' %}?category={{ cat.slug }}" class="category-card">
+        <span class="cat-icon">{{ cat.icon }}</span>
+        <div class="cat-name">{{ cat.name }}</div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Featured Products -->
+<section class="section" style="background: var(--white); padding: 4rem 0;">
+  <div class="container">
+    <h2 class="section-title">Featured Products</h2>
+    <p class="section-subtitle">Hand-picked favourites</p>
+
+    <div class="grid-4">
+      {% for product in featured %}
+      <div class="product-card">
+        {% if product.discount_percent %}
+          <div class="badge">-{{ product.discount_percent }}%</div>
+        {% endif %}
+        {% if user.is_authenticated %}
+        <button class="wishlist-btn" data-url="{% url 'toggle_wishlist' product.id %}">
+          <i class="far fa-heart"></i>
+        </button>
+        {% endif %}
+
+        <a href="{% url 'product_detail' product.slug %}">
+          <div class="product-img-wrap">
+            {% if product.image %}
+              <img src="{{ product.image.url }}" alt="{{ product.name }}">
+            {% else %}
+              <div class="product-img-placeholder">{{ product.category.icon }}</div>
+            {% endif %}
+          </div>
+        </a>
+
+        <div class="product-info">
+          <div class="product-category">{{ product.category.name }}</div>
+          <a href="{% url 'product_detail' product.slug %}">
+            <h3 class="product-name">{{ product.name }}</h3>
+          </a>
+          <div class="product-stars">
+            {% for i in "12345" %}
+              {% if forloop.counter <= product.rating %}★{% else %}☆{% endif %}
+            {% endfor %}
+            <span>({{ product.review_count }})</span>
+          </div>
+          <div class="product-price">
+            <span class="price-current">${{ product.price }}</span>
+            {% if product.original_price %}
+              <span class="price-original">${{ product.original_price }}</span>
+            {% endif %}
+          </div>
+          <form class="add-to-cart-form" action="{% url 'add_to_cart' product.id %}" method="post">
+            {% csrf_token %}
+            <input type="hidden" name="quantity" value="1">
+            <button type="submit" class="btn btn-primary" style="width:100%">
+              <i class="fas fa-shopping-bag"></i> Add to Cart
+            </button>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Promo Banner -->
+<section class="section" style="padding-top: 0;">
+  <div class="container">
+    <div class="promo-banner">
+      <div>
+        <h2>🎉 Summer Sale — Up to 50% Off</h2>
+        <p>Limited time offers across all categories. Don't miss out!</p>
+      </div>
+      <a href="{% url 'product_list' %}" class="btn btn-gold btn-lg" style="flex-shrink:0">Shop the Sale</a>
+    </div>
+  </div>
+</section>
+
+<!-- New Arrivals -->
+<section class="section" style="padding-top: 0;">
+  <div class="container">
+    <h2 class="section-title">New Arrivals</h2>
+    <p class="section-subtitle">Fresh additions to our collection</p>
+
+    <div class="grid-4">
+      {% for product in new_arrivals %}
+      <div class="product-card">
+        {% if product.discount_percent %}
+          <div class="badge">-{{ product.discount_percent }}%</div>
+        {% endif %}
+        <a href="{% url 'product_detail' product.slug %}">
+          <div class="product-img-wrap">
+            {% if product.image %}
+              <img src="{{ product.image.url }}" alt="{{ product.name }}">
+            {% else %}
+              <div class="product-img-placeholder">{{ product.category.icon }}</div>
+            {% endif %}
+          </div>
+        </a>
+        <div class="product-info">
+          <div class="product-category">{{ product.category.name }}</div>
+          <a href="{% url 'product_detail' product.slug %}">
+            <h3 class="product-name">{{ product.name }}</h3>
+          </a>
+          <div class="product-price">
+            <span class="price-current">${{ product.price }}</span>
+            {% if product.original_price %}
+              <span class="price-original">${{ product.original_price }}</span>
+            {% endif %}
+          </div>
+          <form class="add-to-cart-form" action="{% url 'add_to_cart' product.id %}" method="post">
+            {% csrf_token %}
+            <input type="hidden" name="quantity" value="1">
+            <button type="submit" class="btn btn-outline" style="width:100%">
+              <i class="fas fa-plus"></i> Add to Cart
+            </button>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div style="text-align:center; margin-top: 2.5rem;">
+      <a href="{% url 'product_list' %}" class="btn btn-outline btn-lg">View All Products <i class="fas fa-arrow-right"></i></a>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

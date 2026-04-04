@@ -1,0 +1,101 @@
+{% extends 'store/base.html' %}
+{% block title %}My Profile — LUXE{% endblock %}
+
+{% block extra_css %}
+<style>
+  .profile-page { padding: 3rem 0; }
+  .profile-layout { display: grid; grid-template-columns: 280px 1fr; gap: 2rem; }
+  .profile-sidebar { background: var(--white); border-radius: 16px; padding: 2rem; box-shadow: var(--card-shadow); height: fit-content; text-align: center; }
+  .avatar { width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, var(--gold), #b5852e); display: flex; align-items: center; justify-content: center; font-size: 2rem; color: white; margin: 0 auto 1rem; font-family: 'Playfair Display', serif; font-weight: 900; }
+  .profile-name { font-family: 'Playfair Display', serif; font-size: 1.2rem; font-weight: 700; }
+  .profile-email { font-size: 0.85rem; color: var(--muted); margin-top: 0.3rem; }
+  .profile-stats { display: flex; justify-content: space-around; margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+  .pstat-num { font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 900; color: var(--gold); }
+  .pstat-label { font-size: 0.75rem; color: var(--muted); }
+  .profile-nav { list-style: none; margin-top: 1.5rem; text-align: left; }
+  .profile-nav li a { display: flex; align-items: center; gap: 0.6rem; padding: 0.6rem 0.8rem; border-radius: 8px; font-size: 0.9rem; color: var(--muted); transition: all 0.2s; }
+  .profile-nav li a:hover, .profile-nav li a.active { background: rgba(201,151,58,0.1); color: var(--gold); font-weight: 600; }
+  .section-card { background: var(--white); border-radius: 16px; padding: 2rem; box-shadow: var(--card-shadow); margin-bottom: 1.5rem; }
+  .section-card h3 { font-family: 'Playfair Display', serif; font-size: 1.15rem; margin-bottom: 1.2rem; padding-bottom: 0.8rem; border-bottom: 1px solid var(--border); }
+  .mini-order { display: flex; justify-content: space-between; align-items: center; padding: 0.7rem 0; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+  .mini-order:last-child { border-bottom: none; }
+  .status-badge { display: inline-block; padding: 0.2rem 0.7rem; border-radius: 50px; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; }
+  .status-pending { background:#fff8e1;color:#f59f00; }
+  .status-processing { background:#e3f2fd;color:#1976d2; }
+  .status-shipped { background:#e8f5e9;color:#388e3c; }
+  .status-delivered { background:#e8f5e9;color:#2e7d32; }
+  .status-cancelled { background:#ffebee;color:#c62828; }
+  .wishlist-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+  .wish-card { border: 1px solid var(--border); border-radius: 12px; padding: 1rem; text-align: center; font-size: 0.85rem; }
+  .wish-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+  @media(max-width:900px){ .profile-layout{grid-template-columns:1fr;} .wishlist-grid{grid-template-columns:repeat(2,1fr);} }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container profile-page">
+  <div class="profile-layout">
+
+    <aside class="profile-sidebar">
+      <div class="avatar">{{ user.username|first|upper }}</div>
+      <div class="profile-name">{{ user.username }}</div>
+      <div class="profile-email">{{ user.email }}</div>
+      <div class="profile-stats">
+        <div><div class="pstat-num">{{ orders|length }}</div><div class="pstat-label">Orders</div></div>
+        <div><div class="pstat-num">{{ wishlist|length }}</div><div class="pstat-label">Wishlist</div></div>
+      </div>
+      <ul class="profile-nav">
+        <li><a href="{% url 'profile' %}" class="active"><i class="fas fa-user"></i> Profile</a></li>
+        <li><a href="{% url 'order_list' %}"><i class="fas fa-box"></i> All Orders</a></li>
+        <li><a href="{% url 'cart' %}"><i class="fas fa-shopping-bag"></i> Cart</a></li>
+        <li><a href="{% url 'logout' %}"><i class="fas fa-sign-out-alt"></i> Sign Out</a></li>
+      </ul>
+    </aside>
+
+    <div>
+      <div class="section-card">
+        <h3>📦 Recent Orders</h3>
+        {% if orders %}
+          {% for order in orders %}
+          <div class="mini-order">
+            <div>
+              <strong>Order #{{ order.id }}</strong>
+              <span style="color:var(--muted);font-size:0.8rem;margin-left:0.5rem;">{{ order.created_at|date:"M d, Y" }}</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:1rem;">
+              <span class="status-badge status-{{ order.status }}">{{ order.get_status_display }}</span>
+              <strong style="color:var(--gold)">${{ order.total_amount }}</strong>
+              <a href="{% url 'order_detail' order.id %}" class="btn btn-outline btn-sm">View</a>
+            </div>
+          </div>
+          {% endfor %}
+          <div style="margin-top:1rem;">
+            <a href="{% url 'order_list' %}" class="btn btn-outline btn-sm">View All Orders →</a>
+          </div>
+        {% else %}
+          <p style="color:var(--muted);font-size:0.9rem;">No orders yet. <a href="{% url 'product_list' %}" style="color:var(--gold);">Start shopping!</a></p>
+        {% endif %}
+      </div>
+
+      <div class="section-card">
+        <h3>❤️ Wishlist ({{ wishlist|length }})</h3>
+        {% if wishlist %}
+        <div class="wishlist-grid">
+          {% for w in wishlist %}
+          <div class="wish-card">
+            <div class="wish-icon">{{ w.product.category.icon }}</div>
+            <div style="font-weight:600;margin-bottom:0.3rem;">{{ w.product.name }}</div>
+            <div style="color:var(--gold);font-weight:700;margin-bottom:0.6rem;">${{ w.product.price }}</div>
+            <a href="{% url 'product_detail' w.product.slug %}" class="btn btn-outline btn-sm" style="width:100%;">View</a>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+          <p style="color:var(--muted);font-size:0.9rem;">Your wishlist is empty. Click the ♡ on any product to save it.</p>
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
